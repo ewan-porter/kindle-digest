@@ -24,6 +24,11 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.repository != 'ewan-porter/kindle-digest'
     runs-on: ubuntu-latest
     steps:
+      - name: Check this is your own copy
+        if: github.repository == 'ewan-porter/kindle-digest'
+        run: |
+          echo "::error title=Wrong repository::This is the shared template, which has no secrets. Run the workflow from the Actions tab of your own copy (made with 'Use this template')."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
