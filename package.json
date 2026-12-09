@@ -1,0 +1,27 @@
+{
+  "name": "kindle-digest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "digest": "tsx src/index.ts",
+    "dry-run": "tsx src/index.ts --dry-run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "epub-gen-memory": "^1.1.2",
+    "jsdom": "^26.0.0",
+    "nodemailer": "^7.0.0",
+    "rss-parser": "^3.13.0",
+    "sharp": "^0.35.6",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^6.4.17",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

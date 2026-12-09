@@ -1,0 +1,19 @@
+# Book title on the Kindle: "<title> – 9 Dec 2026"
+title: Escape Collective
+
+feeds:
+  - name: Escape Collective
+    url: https://escapecollective.com/rss/
+    maxArticles: 20
+    cookieEnv: ESCAPE_COOKIE      # your member session cookie (see README)
+    excludeTitle:
+      - "newsletter"              # drop e.g. "Wheel Talk Newsletter"; remove if you want them
+
+# Skip articles shorter than this many characters after extraction
+minChars: 800
+
+# Only consider articles published within this many hours
+maxAgeHours: 36
+
+# Embed images in the EPUB (downscaled to ~1000px JPEGs, roughly 40KB each)
+images: true
