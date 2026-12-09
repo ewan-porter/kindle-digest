@@ -1,6 +1,6 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { loadConfig } from "./config.js";
-import { listCandidates, extract, pMap, PaywalledError } from "./fetch.js";
+import { listCandidates, extract, pMap, PaywalledError, urlKey } from "./fetch.js";
 import { buildEpub } from "./epub.js";
 import { sendToKindle } from "./send.js";
 import { loadSent, saveSent } from "./state.js";
@@ -14,14 +14,21 @@ try {
 }
 
 const dryRun = process.argv.includes("--dry-run");
+// Catch-up: `--catch-up 10` locally, or CATCH_UP=10 (set by the workflow's Run button). 0/empty = normal run.
+const flag = process.argv.indexOf("--catch-up");
+const catchUp = parseInt((flag >= 0 ? process.argv[flag + 1] : process.env.CATCH_UP) ?? "", 10) || undefined;
 
 async function main() {
   const cfg = await loadConfig();
   const sent = await loadSent();
-  const sentKeys = new Set(sent.map((u) => u.split("?")[0]));
+  const sentKeys = new Set(sent.map(urlKey));
 
-  const candidates = (await listCandidates(cfg)).filter((c) => !sentKeys.has(c.url.split("?")[0]));
-  console.log(`${candidates.length} new candidate articles`);
+  const candidates = await listCandidates(cfg, sentKeys, catchUp);
+  console.log(
+    catchUp
+      ? `Catch-up: ${candidates.length} unsent articles (asked for ${catchUp}; the feed only holds the latest ~15)`
+      : `${candidates.length} new candidate articles`,
+  );
 
   // A paywall hit means the member cookie is missing/expired: fail the run so GitHub emails you
   // (sent-state isn't saved, so nothing is lost; fix the secret and re-run).

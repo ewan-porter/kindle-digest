@@ -8,6 +8,10 @@ on:
         description: "Test only: build the EPUB (downloadable from this run) but don't email it"
         type: boolean
         default: true
+      catch_up:
+        description: "Catch up: send the latest N articles you haven't had, however old (0 = normal run; max ~15)"
+        type: number
+        default: 0
 
 permissions:
   contents: write   # to commit state/sent.json
@@ -36,6 +40,7 @@ jobs:
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           KINDLE_EMAIL: ${{ secrets.KINDLE_EMAIL }}
           ESCAPE_COOKIE: ${{ secrets.ESCAPE_COOKIE }}
+          CATCH_UP: ${{ inputs.catch_up }}
       - name: Keep test EPUB
         if: inputs.dry_run
         uses: actions/upload-artifact@v4

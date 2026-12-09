@@ -80,8 +80,16 @@ GitHub stores secrets encrypted. Not even you can view them again, only replace 
 4. Run it again with **Test only** unticked. The book should reach your Kindle within a few
    minutes.
 
-From now on it runs by itself every morning, around 05:30 UK time (06:30 in summer).
-On days with no new articles, nothing is sent.
+From now on it runs by itself every morning, around 05:30 UK time (06:30 in summer), with up
+to 10 new articles. On days with no new articles, nothing is sent.
+
+**Catching up:** the daily book only covers roughly the last day. To get older articles (for
+example on your first day), click **Run workflow**, untick **Test only**, and set **Catch up**
+to how many you want, e.g. `10`. It sends the latest articles you haven't had yet, going back
+as far as the site's feed allows (about 15 articles).
+
+Every article you're sent is remembered, so neither the daily book nor a catch-up ever sends
+you the same article twice.
 
 ## Troubleshooting
 
@@ -114,6 +122,7 @@ updates it automatically; leave it alone.
     npm install
     npm run dry-run   # builds out/*.epub, sends nothing
     npm run digest    # builds and sends
+    npm run digest -- --catch-up 10   # latest 10 unsent, ignoring the age window
 
 Locally, put the same seven values in a `.env` file (gitignored, loaded automatically;
 real environment variables take precedence). Requires Node 22+.

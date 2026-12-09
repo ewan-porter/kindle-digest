@@ -27,8 +27,14 @@ export const UA =
   "Mozilla/5.0 (compatible; kindle-digest/1.0; personal reading use)";
 const parser = new Parser({ headers: { "User-Agent": UA }, timeout: 20000 });
 
-export async function listCandidates(cfg: Config) {
-  const cutoff = Date.now() - cfg.maxAgeHours * 3600_000;
+export const urlKey = (u: string) => u.split("?")[0];
+
+/**
+ * Newest unsent articles per feed, capped at maxArticles.
+ * catchUp: ignore the age window and take up to this many instead (limited by the feed's length).
+ */
+export async function listCandidates(cfg: Config, sent: Set<string>, catchUp?: number) {
+  const cutoff = catchUp ? 0 : Date.now() - cfg.maxAgeHours * 3600_000;
   const out: Candidate[] = [];
   for (const feed of cfg.feeds) {
     try {
@@ -44,7 +50,8 @@ export async function listCandidates(cfg: Config) {
         }))
         .filter((i) => !(feed.excludeTitle ?? []).some((re) => new RegExp(re, "i").test(i.title)))
         .filter((i) => !i.published || i.published.getTime() >= cutoff)
-        .slice(0, feed.maxArticles ?? 10);
+        .filter((i) => !sent.has(urlKey(i.url))) // before the cap, so sent items don't use up places
+        .slice(0, catchUp ?? feed.maxArticles ?? 10);
       out.push(...items);
     } catch (e) {
       console.warn(`Feed failed: ${feed.name} (${(e as Error).message})`);
@@ -53,7 +60,7 @@ export async function listCandidates(cfg: Config) {
   // de-dupe by URL (ignoring query string)
   const seen = new Set<string>();
   return out.filter((c) => {
-    const key = c.url.split("?")[0];
+    const key = urlKey(c.url);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -99,9 +106,9 @@ export async function extract(
     if (!cfg.images) doc.querySelectorAll("img, picture, figure").forEach((n) => n.remove());
 
     const art = new Readability(doc).parse();
-    if (!art || !art.content) return null;
+    if (!art || !art.content) { console.log(`Skip (no readable text): ${c.title}`); return null; }
     const len = art.textContent?.trim().length ?? 0;
-    if (len < cfg.minChars) return null;
+    if (len < cfg.minChars) { console.log(`Skip (short, ${len} chars): ${c.title}`); return null; }
     return {
       url: c.url,
       title: art.title || c.title,
