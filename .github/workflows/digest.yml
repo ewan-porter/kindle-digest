@@ -17,7 +17,7 @@ concurrency: kindle-digest
 jobs:
   send:
     # The shared template repo itself has no secrets: only run the schedule in members' copies.
-    if: github.event_name == 'workflow_dispatch' || !github.event.repository.is_template
+    if: github.event_name == 'workflow_dispatch' || github.repository != 'ewan-porter/kindle-digest'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
