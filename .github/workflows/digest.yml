@@ -29,6 +29,17 @@ jobs:
         run: |
           echo "::error title=Wrong repository::This is the shared template, which has no secrets. Run the workflow from the Actions tab of your own copy (made with 'Use this template')."
           exit 1
+      # Test runs upload the EPUB as a downloadable artifact: on a public copy anyone could take
+      # full member articles. GitHub's create screen defaults to Public, so refuse to run there.
+      # Asks the API because scheduled runs carry no repository details in github.event.
+      - name: Check your copy is private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          if [ "$private" = "true" ]; then exit 0; fi
+          echo "::error title=Your copy is public::Anyone could download the member articles this makes, so it will not run. Make it private (Settings → General → Danger Zone → Change repository visibility → Private), then run it again."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

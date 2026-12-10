@@ -11,6 +11,10 @@ Each person runs their own copy with their own membership. Nobody else sees your
 your copy only ever fetches articles for you. It's for your personal reading; please don't share
 the books it makes.
 
+**This is an unofficial tool, not made or supported by Escape Collective.** Please don't contact
+Escape Collective's support team about it, including about expired cookies or failed runs: see
+*Troubleshooting* below instead.
+
 ---
 
 ## 1. Make your own copy
@@ -18,6 +22,8 @@ the books it makes.
 1. Sign in to GitHub (or create a free account at github.com).
 2. On this page, click the green **Use this template** button, then **Create a new repository**.
 3. Give it any name (e.g. `my-kindle-digest`), choose **Private**, and click **Create repository**.
+   GitHub picks **Public** unless you change it. A public copy would let anyone download the
+   member articles it makes, so it refuses to run until you make it private.
 
 Everything below happens in *your* new copy, not on this page.
 
@@ -48,7 +54,8 @@ Use Chrome or Edge on a computer:
 
        ghost-members-ssr=...; ghost-members-ssr.sig=...
 
-Treat this like a password: anyone with it is logged in as you.
+Treat this like a password: anyone with it is logged in as you. Only ever paste it into your
+copy's secrets, never anywhere else.
 
 ## 3. Add them to your copy as secrets
 
@@ -101,6 +108,8 @@ GitHub emails you whenever a run fails.
   your normal Gmail password.
 - **Run succeeds but nothing arrives on the Kindle**: check step 2b (approved sender list) and
   that `KINDLE_EMAIL` is exactly right.
+- **"Your copy is public"**: in your copy, go to **Settings → General → Danger Zone → Change
+  repository visibility**, choose **Private**, then run it again.
 - **"Missing SMTP_… env vars"**: one of the secrets in step 3 is missing or misnamed.
 
 ## Changing settings (optional)
