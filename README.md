@@ -4,8 +4,9 @@ Every morning, this collects new Escape Collective articles, packs them into one
 with a table of contents, and emails it to your Kindle. It runs free on GitHub; you don't need
 to install anything or keep a computer on.
 
-**You need:** an Escape Collective membership, a Kindle, a free GitHub account, and a Gmail
-account (other email providers work too). Setup takes about 15 minutes.
+**You need:** an Escape Collective membership, a Kindle, a free GitHub account, a Gmail
+account (other email providers work too), and a free cron-job.org account. Setup takes about
+20 minutes.
 
 Each person runs their own copy with their own membership. Nobody else sees your login, and
 your copy only ever fetches articles for you. It's for your personal reading; please don't share
@@ -42,6 +43,11 @@ E-mail List*, add your Gmail address. If you skip this, Amazon silently throws t
 2. Go to <https://myaccount.google.com/apppasswords>, type a name like `kindle digest`, and
    click **Create**.
 3. Copy the 16-letter password it shows (you can't see it again later).
+
+*Not using Gmail?* Any email provider that lets other apps send mail through it (called SMTP)
+will work, such as Outlook, iCloud or Fastmail. You'll need its SMTP server name and port, and
+usually an app password, from your provider's help pages. Use those in step 3 in place of the
+Gmail values, and approve that address on Amazon in 2b.
 
 **d) Your Escape Collective login cookie.** This lets your copy read full member articles.
 Use Chrome or Edge on a computer:
@@ -87,8 +93,61 @@ GitHub stores secrets encrypted. Not even you can view them again, only replace 
 4. Run it again with **Test only** unticked. The book should reach your Kindle within a few
    minutes.
 
-From now on it runs by itself every morning, around 05:30 UK time (06:30 in summer), with up
-to 10 new articles. On days with no new articles, nothing is sent.
+## 5. Make it run every morning
+
+Your copy already has GitHub's own daily schedule switched on (05:30 UTC), so you could skip
+this step and wait to see if a book turns up the next morning. In my testing it didn't: GitHub
+skipped almost every scheduled run, and other people report the same in GitHub's forums. If
+yours does arrive on its own every morning, you can stop here.
+
+For a run you can rely on, use the free service cron-job.org to press **Run workflow** for you
+every morning. This takes about 5 minutes.
+
+**a) Make a GitHub token that can only start this workflow.**
+1. On GitHub, click your profile picture → **Settings → Developer settings → Personal access
+   tokens → Fine-grained tokens → Generate new token**.
+2. **Name:** `cron-job.org kindle digest`. **Expiration:** the longest offered (put a reminder in
+   your calendar to renew it; when it expires, the daily runs stop).
+3. **Repository access:** **Only select repositories**, then pick your copy.
+4. **Permissions → Repository permissions → Actions:** **Read and write**. Leave everything else.
+5. Click **Generate token** and copy it (you can't see it again).
+
+This token can only start or cancel runs in your copy. It can't see your secrets or change
+anything else.
+
+**b) Create the job on cron-job.org.** Sign up at <https://cron-job.org>, click **Create
+cronjob**, and fill in:
+
+- **Title:** `Kindle digest`
+- **URL** (put your GitHub username and your copy's name in place of `YOUR-NAME/YOUR-COPY`):
+
+      https://api.github.com/repos/YOUR-NAME/YOUR-COPY/actions/workflows/digest.yml/dispatches
+
+- **Schedule:** every day at a time you like, e.g. **05:30**, with time zone **Europe/London**.
+- Under **Advanced**:
+  - **Request method:** `POST`
+  - **Headers** (four of them; put your token in place of `YOUR-TOKEN`):
+
+        Accept: application/vnd.github+json
+        Authorization: Bearer YOUR-TOKEN
+        X-GitHub-Api-Version: 2022-11-28
+        Content-Type: application/json
+
+  - **Request body**, exactly:
+
+        {"ref":"main","inputs":{"dry_run":false}}
+
+    Don't leave out `"dry_run":false`: without it, every morning is a test run that sends nothing.
+- Under **Notifications**, turn on emails for failed runs.
+
+**c) Check it.** Click **Test run**. It should answer **204** (anything else: see
+*Troubleshooting*). Then in your copy's **Actions** tab, open the new run, click **Build and send
+digest**, and check it says `npm run digest` (not `npm run dry-run`) and ends with "Sent to
+Kindle." or "Nothing new to send."
+
+That's it: each morning you'll get up to 10 new articles. On days with no new articles,
+nothing is sent. If GitHub's own schedule also fires now and then, the second run just finds
+nothing new.
 
 **Catching up:** the daily book only covers roughly the last day. To get older articles (for
 example on your first day), click **Run workflow**, untick **Test only**, and set **Catch up**
@@ -111,11 +170,17 @@ GitHub emails you whenever a run fails.
 - **"Your copy is public"**: in your copy, go to **Settings → General → Danger Zone → Change
   repository visibility**, choose **Private**, then run it again.
 - **"Missing SMTP_… env vars"**: one of the secrets in step 3 is missing or misnamed.
+- **No book arrives in the morning, and there's no new run in the Actions tab**: check
+  cron-job.org's history for your job. **401**: the token is wrong or has expired; make a new one
+  (step 5a) and replace it in the `Authorization` header. **403** or **404**: the token doesn't
+  cover your copy, or the URL's name is wrong. **422**: the request body isn't exactly as in 5b.
+- **Runs every morning but always says `npm run dry-run`**: the request body is missing
+  `"dry_run":false` (step 5b).
 
 ## Changing settings (optional)
 
-- **Time of day**: edit `.github/workflows/digest.yml`. `cron: "30 5 * * *"` means 05:30 UTC;
-  e.g. `"0 19 * * *"` is 19:00 UTC.
+- **Time of day**: change your job's schedule on cron-job.org. (The built-in backup schedule is
+  in `.github/workflows/digest.yml`: `cron: "30 5 * * *"` means 05:30 UTC.)
 - **Skip newsletters, number of articles, images**: edit `config.yaml`. Each line is explained
   there.
 
